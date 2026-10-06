@@ -264,6 +264,14 @@
     }
     .print-only-header { display: none; }
 
+    .filter-section {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
     footer {
       position: fixed;
       bottom: 0; left: 0; width: 100%;
@@ -365,7 +373,7 @@
         <div class="header-btns">
           <button class="action-btn export-btn" id="export-btn">📥 CSV Export</button>
           <button class="action-btn pdf-btn" id="export-pdf-btn">📄 PDF Export</button>
-          <button class="action-btn print-btn" id="print-btn">🖨️ Print Report</button>
+          <button class="action-btn print-btn" id="print-btn">🖨️️ Print Report</button>
           <button class="theme-toggle-btn" id="theme-toggle">🌙 Dark Mode</button>
           <button class="action-btn logout-btn" onclick="handleLogout()">Logout</button>
         </div>
@@ -406,12 +414,12 @@
             <div class="val" id="dash-bank-bal">0 RWF</div>
           </div>
           <div class="dash-card">
-            <h4>Today Debts Added</h4>
+            <h4>Today Unpaid Debts</h4>
             <div class="val" id="dash-today-debts">0 RWF</div>
             <small style="color:#777">Yesterday: <span id="dash-yest-debts">0 RWF</span></small>
           </div>
           <div class="dash-card">
-            <h4>Total Monthly Debts</h4>
+            <h4>Total Monthly Unpaid Debts</h4>
             <div class="val" id="dash-month-debts">0 RWF</div>
           </div>
         </div>
@@ -429,7 +437,7 @@
           <select id="exp-category" required>
             <option value="">Select Category *</option>
             <option value="Home Use">Home Use</option>
-            <option value="Security & Hygiene">Security & Hygiene</option>
+            <option value="KURANGURA IMITI">KURANGURA IMITI</option>
             <option value="Unplanned / Improvises">Unplanned / Improvises</option>
             <option value="Pharmacy Operations">Pharmacy Operations</option>
           </select>
@@ -444,7 +452,17 @@
         <div class="filter-section">
           <label><strong>Filter Month: </strong></label>
           <input type="month" id="exp-month-filter">
-          <button type="button" class="action-btn" onclick="clearMonthFilter('exp')">Show All Months</button>
+
+          <label><strong>Category Filter: </strong></label>
+          <select id="exp-category-filter">
+            <option value="">All Categories</option>
+            <option value="Pharmacy Operations">Pharmacy Operations</option>
+            <option value="Home Use">Home Use</option>
+            <option value="KURANGURA IMITI">KURANGURA IMITI</option>
+            <option value="Unplanned / Improvises">Unplanned / Improvises</option>
+          </select>
+
+          <button type="button" class="action-btn" onclick="clearMonthFilter('exp')">Reset Filters</button>
         </div>
 
         <div class="summary-cards">
@@ -570,7 +588,7 @@
         </div>
 
         <div class="summary-cards">
-          <div class="summary-card">Total Debts Recorded: <span id="debt-total-amount">0 RWF</span></div>
+          <div class="summary-card">Total Debts Balance (Unpaid): <span id="debt-total-amount">0 RWF</span></div>
         </div>
 
         <hr>
@@ -665,6 +683,7 @@
     let editPoId = null;
 
     const monthFilterExp = document.getElementById('exp-month-filter');
+    const categoryFilterExp = document.getElementById('exp-category-filter');
     const monthFilterInc = document.getElementById('inc-month-filter');
     const monthFilterDebt = document.getElementById('debt-month-filter');
     const monthFilterPo = document.getElementById('po-month-filter');
@@ -685,7 +704,11 @@
     monthFilterPo.value = monthStr;
 
     function clearMonthFilter(type) {
-      if (type === 'exp') { monthFilterExp.value = ''; renderExpenses(); }
+      if (type === 'exp') { 
+        monthFilterExp.value = ''; 
+        categoryFilterExp.value = ''; 
+        renderExpenses(); 
+      }
       else if (type === 'inc') { monthFilterInc.value = ''; renderIncome(); }
       else if (type === 'debt') { monthFilterDebt.value = ''; renderDebts(); }
       else if (type === 'po') { monthFilterPo.value = ''; renderOrders(); }
@@ -762,7 +785,7 @@
 
     async function loadDebts() {
       const { data, error } = await db.from('pharmacy_debts').select('*').order('date', { ascending: false });
-      if (!error) { debts = data || []; renderDebts(); }
+      if (!error) { debts = data || []; renderDebts(); updateDashboard(); }
     }
 
     async function loadOrders() {
@@ -788,10 +811,10 @@
       // Bank Balance
       const totalBanked = incomeRecords.reduce((s, r) => s + Number(r.bank_amount || 0), 0);
 
-      // Debts
-      const todayDebts = debts.filter(r => r.date === todayStr).reduce((s, r) => s + Number(r.amount || 0), 0);
-      const yestDebts = debts.filter(r => r.date === yesterdayStr).reduce((s, r) => s + Number(r.amount || 0), 0);
-      const monthDebts = debts.filter(r => r.date && r.date.startsWith(curMonth)).reduce((s, r) => s + Number(r.amount || 0), 0);
+      // Debts (Only calculating active Unpaid Debts)
+      const todayDebts = debts.filter(r => r.date === todayStr && r.status === 'Unpaid').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const yestDebts = debts.filter(r => r.date === yesterdayStr && r.status === 'Unpaid').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const monthDebts = debts.filter(r => r.date && r.date.startsWith(curMonth) && r.status === 'Unpaid').reduce((s, r) => s + Number(r.amount || 0), 0);
 
       document.getElementById('dash-today-rev').textContent = `${todayRev.toLocaleString()} RWF`;
       document.getElementById('dash-yest-rev').textContent = `${yestRev.toLocaleString()} RWF`;
@@ -1032,20 +1055,26 @@
 
     // 5. RENDERING DATA IN TABLES
     monthFilterExp.addEventListener('change', renderExpenses);
+    categoryFilterExp.addEventListener('change', renderExpenses);
     monthFilterInc.addEventListener('change', renderIncome);
     monthFilterDebt.addEventListener('change', renderDebts);
     monthFilterPo.addEventListener('change', renderOrders);
 
     function renderExpenses() {
       const selectedMonth = monthFilterExp.value;
+      const selectedCat = categoryFilterExp.value;
       const listEl = document.getElementById('expense-list');
       const mobileEl = document.getElementById('expense-mobile-cards');
       listEl.innerHTML = ''; mobileEl.innerHTML = '';
       let total = 0;
 
-      const filtered = selectedMonth 
+      let filtered = selectedMonth 
         ? expenses.filter(item => item.date && item.date.startsWith(selectedMonth))
         : expenses;
+
+      if (selectedCat) {
+        filtered = filtered.filter(item => item.category === selectedCat);
+      }
 
       filtered.forEach(item => {
         total += Number(item.amount);
@@ -1159,14 +1188,17 @@
       const listEl = document.getElementById('debt-list');
       const mobileEl = document.getElementById('debt-mobile-cards');
       listEl.innerHTML = ''; mobileEl.innerHTML = '';
-      let total = 0;
+      let totalUnpaid = 0;
 
       const filtered = selectedMonth 
         ? debts.filter(item => item.date && item.date.startsWith(selectedMonth))
         : debts;
 
       filtered.forEach(item => {
-        total += Number(item.amount);
+        if (item.status === 'Unpaid') {
+          totalUnpaid += Number(item.amount);
+        }
+        
         const row = document.createElement('tr');
         row.innerHTML = `
           <td>${item.date}</td>
@@ -1198,7 +1230,7 @@
         `;
         mobileEl.appendChild(card);
       });
-      document.getElementById('debt-total-amount').textContent = `${total.toLocaleString()} RWF`;
+      document.getElementById('debt-total-amount').textContent = `${totalUnpaid.toLocaleString()} RWF`;
     }
 
     function renderOrders() {
@@ -1275,7 +1307,18 @@
 
     function exportExpensesCSV() {
       let csv = "data:text/csv;charset=utf-8,Date,Added By,Category,Description,Amount (RWF)\n";
-      expenses.forEach(item => csv += `${item.date},${item.user_name || item.user},${item.category},"${item.description}",${item.amount}\n`);
+      const selectedMonth = monthFilterExp.value;
+      const selectedCat = categoryFilterExp.value;
+      
+      let filtered = selectedMonth 
+        ? expenses.filter(item => item.date && item.date.startsWith(selectedMonth))
+        : expenses;
+
+      if (selectedCat) {
+        filtered = filtered.filter(item => item.category === selectedCat);
+      }
+
+      filtered.forEach(item => csv += `${item.date},${item.user_name || item.user},${item.category},"${item.description}",${item.amount}\n`);
       downloadFile(csv, `Expenses_${todayStr}.csv`);
     }
 
