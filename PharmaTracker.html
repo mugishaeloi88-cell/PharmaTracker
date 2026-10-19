@@ -316,22 +316,6 @@
       .mobile-cards { display: block; }
       .nav-tabs { flex-direction: column; }
       .nav-tab { width: 100%; }
-      .expense-card, .income-card, .debt-card, .po-card {
-        background: var(--card-bg);
-        border: 1px solid var(--border-color);
-        padding: 12px;
-        border-radius: 8px;
-        margin-bottom: 10px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .header-btns { grid-template-columns: 1fr; }
-      .landing-box { margin: 40px 12px; padding: 20px; }
-      .brand-logo { font-size: 1.4rem; }
-      .summary-cards { flex-direction: column; }
-      .dashboard-grid { grid-template-columns: 1fr; }
-      .mobile-card-row { flex-direction: column; }
     }
   </style>
 </head>
@@ -351,8 +335,8 @@
     <div class="landing-box">
       <div class="brand-logo">Admin Login</div>
       <form id="login-form" onsubmit="handleLogin(event)" style="flex-direction: column;">
-        <input type="text" id="login-user" placeholder="Username " required>
-        <input type="password" id="login-pass" placeholder="Password " required>
+        <input type="text" id="login-user" placeholder="Username" required>
+        <input type="password" id="login-pass" placeholder="Password" required>
         <div id="login-error" style="color: var(--danger-bg); display: none; font-size: 0.85em;">Invalid Username or Password</div>
         <button type="submit" class="full-width">Login</button>
         <button type="button" class="logout-btn full-width" onclick="switchMainView('view-landing')">Back</button>
@@ -373,7 +357,7 @@
         <div class="header-btns">
           <button class="action-btn export-btn" id="export-btn">📥 CSV Export</button>
           <button class="action-btn pdf-btn" id="export-pdf-btn">📄 PDF Export</button>
-          <button class="action-btn print-btn" id="print-btn">🖨️️ Print Report</button>
+          <button class="action-btn print-btn" id="print-btn">🖨 Print Report</button>
           <button class="theme-toggle-btn" id="theme-toggle">🌙 Dark Mode</button>
           <button class="action-btn logout-btn" onclick="handleLogout()">Logout</button>
         </div>
@@ -385,6 +369,7 @@
         <button class="nav-tab" id="tab-btn-income" onclick="switchTab('income')"> Daily Income & Banking</button>
         <button class="nav-tab" id="tab-btn-debts" onclick="switchTab('debts')"> Pharmacy Debts</button>
         <button class="nav-tab" id="tab-btn-orders" onclick="switchTab('orders')"> Purchase Orders</button>
+        <button class="nav-tab" id="tab-btn-bank-payments" onclick="switchTab('bank-payments')"> Bank Payments</button>
       </div>
 
       <!-- PAGE 0: DASHBOARD -->
@@ -658,6 +643,66 @@
         <div id="po-mobile-cards" class="mobile-cards"></div>
       </div>
 
+      <!-- PAGE 5: BANK PAYMENTS -->
+      <div id="page-bank-payments" class="tab-page">
+        <form id="bp-form">
+          <select id="bp-user" required>
+            <option value="">Added By *</option>
+            <option value="Manasseh">Manasseh</option>
+            <option value="Claire">Claire</option>
+          </select>
+          <input type="date" id="bp-date" required>
+          <input type="text" id="bp-agent" placeholder="Bank / Agent *" required>
+          <input type="number" id="bp-credit-received" placeholder="Credit/Loans received (RWF)" min="0">
+          <input type="number" id="bp-amount-paid" placeholder="Amount paid (RWF)" min="0">
+          <input type="text" id="bp-mode" placeholder="Mode (uburyo bwakoreshejwe mu kwishyura) *" required>
+          <input type="number" id="bp-balance" placeholder="Balance (RWF) *" required>
+          
+          <div style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 5px;">
+            <label style="font-size: 0.9em; font-weight: bold;">Upload Bank Slip / Take Photo (Phone or PC):</label>
+            <input type="file" id="bp-ref" accept="image/*,.pdf" capture="environment">
+          </div>
+
+          <button type="submit" id="bp-submit-btn">Save Bank Payment</button>
+          <button type="button" id="bp-cancel-btn" style="display:none; background:#757575;" onclick="resetBankPaymentForm()">Cancel</button>
+        </form>
+
+        <hr>
+
+        <div class="filter-section">
+          <label><strong>Filter Month: </strong></label>
+          <input type="month" id="bp-month-filter">
+          <button type="button" class="action-btn" onclick="clearMonthFilter('bp')">Show All Months</button>
+        </div>
+
+        <div class="summary-cards">
+          <div class="summary-card">Total Credit/Loans: <span id="bp-total-credit">0 RWF</span></div>
+          <div class="summary-card">Total Paid: <span id="bp-total-paid">0 RWF</span></div>
+          <div class="summary-card">Total Balance: <span id="bp-total-balance">0 RWF</span></div>
+        </div>
+
+        <hr>
+
+        <h2>Bank Payments Records</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Added By</th>
+              <th>Date</th>
+              <th>Bank/Agent</th>
+              <th>Credit/Loans received</th>
+              <th>Amount paid</th>
+              <th>Mode (uburyo bwakoreshejwe)</th>
+              <th>Balance</th>
+              <th>Bank slip / Transfer ref</th>
+              <th class="actions-column">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bp-list"></tbody>
+        </table>
+        <div id="bp-mobile-cards" class="mobile-cards"></div>
+      </div>
+
     </div>
   </div>
 
@@ -675,18 +720,21 @@
     let incomeRecords = [];
     let debts = [];
     let orders = [];
+    let bankPayments = [];
 
     let activeTab = 'dashboard';
     let editExpId = null;
     let editIncId = null;
     let editDebtId = null;
     let editPoId = null;
+    let editBpId = null;
 
     const monthFilterExp = document.getElementById('exp-month-filter');
     const categoryFilterExp = document.getElementById('exp-category-filter');
     const monthFilterInc = document.getElementById('inc-month-filter');
     const monthFilterDebt = document.getElementById('debt-month-filter');
     const monthFilterPo = document.getElementById('po-month-filter');
+    const monthFilterBp = document.getElementById('bp-month-filter');
     const themeToggleBtn = document.getElementById('theme-toggle');
 
     // Auto Dates
@@ -697,11 +745,13 @@
     document.getElementById('inc-date').value = todayStr;
     document.getElementById('debt-date').value = todayStr;
     document.getElementById('po-date').value = todayStr;
+    document.getElementById('bp-date').value = todayStr;
 
     monthFilterExp.value = monthStr;
     monthFilterInc.value = monthStr;
     monthFilterDebt.value = monthStr;
     monthFilterPo.value = monthStr;
+    monthFilterBp.value = monthStr;
 
     function clearMonthFilter(type) {
       if (type === 'exp') { 
@@ -712,6 +762,7 @@
       else if (type === 'inc') { monthFilterInc.value = ''; renderIncome(); }
       else if (type === 'debt') { monthFilterDebt.value = ''; renderDebts(); }
       else if (type === 'po') { monthFilterPo.value = ''; renderOrders(); }
+      else if (type === 'bp') { monthFilterBp.value = ''; renderBankPayments(); }
     }
 
     // Navigation Logic
@@ -769,7 +820,7 @@
 
     // 2. SUPABASE DATA LOADERS
     async function loadData() {
-      await Promise.all([loadExpenses(), loadIncome(), loadDebts(), loadOrders()]);
+      await Promise.all([loadExpenses(), loadIncome(), loadDebts(), loadOrders(), loadBankPayments()]);
       updateDashboard();
     }
 
@@ -791,6 +842,11 @@
     async function loadOrders() {
       const { data, error } = await db.from('purchase_orders').select('*').order('date', { ascending: false });
       if (!error) { orders = data || []; renderOrders(); }
+    }
+
+    async function loadBankPayments() {
+      const { data, error } = await db.from('bank_payments').select('*').order('date', { ascending: false });
+      if (!error) { bankPayments = data || []; renderBankPayments(); }
     }
 
     // 3. DASHBOARD CALCULATIONS
@@ -1053,12 +1109,92 @@
       }
     }
 
+    // Bank Payments Form with Image/File Upload Support
+    document.getElementById('bp-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const fileInput = document.getElementById('bp-ref');
+      const file = fileInput.files[0];
+      let fileUrl = editBpId !== null ? (bankPayments.find(x => x.id === editBpId)?.ref_slip || '') : '';
+
+      if (file) {
+        const fileName = `${Date.now()}_${file.name}`;
+        const { data: uploadData, error: uploadError } = await db.storage
+          .from('bank-slips')
+          .upload(fileName, file);
+
+        if (uploadError) {
+          return alert("Failed to upload bank slip image: " + uploadError.message);
+        }
+
+        const { data: publicURLData } = db.storage
+          .from('bank-slips')
+          .getPublicUrl(fileName);
+
+        fileUrl = publicURLData.publicUrl;
+      }
+
+      const payload = {
+        added_by: document.getElementById('bp-user').value,
+        date: document.getElementById('bp-date').value,
+        bank_agent: document.getElementById('bp-agent').value,
+        credit_loans_received: parseFloat(document.getElementById('bp-credit-received').value || 0),
+        amount_paid: parseFloat(document.getElementById('bp-amount-paid').value || 0),
+        mode: document.getElementById('bp-mode').value,
+        balance: parseFloat(document.getElementById('bp-balance').value || 0),
+        ref_slip: fileUrl
+      };
+
+      if (editBpId !== null) {
+        const { error } = await db.from('bank_payments').update(payload).eq('id', editBpId);
+        if (error) return showSaveError('Bank payment update failed', error);
+      } else {
+        const { error } = await db.from('bank_payments').insert([payload]);
+        if (error) return showSaveError('Bank payment insert failed', error);
+      }
+      resetBankPaymentForm();
+      await loadBankPayments();
+    });
+
+    function resetBankPaymentForm() {
+      document.getElementById('bp-form').reset();
+      document.getElementById('bp-date').value = todayStr;
+      document.getElementById('bp-submit-btn').textContent = 'Save Bank Payment';
+      document.getElementById('bp-cancel-btn').style.display = 'none';
+      editBpId = null;
+    }
+
+    function editBankPayment(id) {
+      const item = bankPayments.find(x => x.id === id);
+      if (item) {
+        document.getElementById('bp-user').value = item.added_by || '';
+        document.getElementById('bp-date').value = item.date;
+        document.getElementById('bp-agent').value = item.bank_agent || '';
+        document.getElementById('bp-credit-received').value = item.credit_loans_received || 0;
+        document.getElementById('bp-amount-paid').value = item.amount_paid || 0;
+        document.getElementById('bp-mode').value = item.mode || '';
+        document.getElementById('bp-balance').value = item.balance || 0;
+        editBpId = id;
+        document.getElementById('bp-submit-btn').textContent = 'Update Bank Payment';
+        document.getElementById('bp-cancel-btn').style.display = 'inline-block';
+      }
+    }
+
+    async function deleteBankPayment(id) {
+      if (confirm("Delete bank payment record?")) {
+        const { error } = await db.from('bank_payments').delete().eq('id', id);
+        if (error) return showSaveError('Bank payment delete failed', error);
+        await loadBankPayments();
+      }
+    }
+
     // 5. RENDERING DATA IN TABLES
     monthFilterExp.addEventListener('change', renderExpenses);
     categoryFilterExp.addEventListener('change', renderExpenses);
     monthFilterInc.addEventListener('change', renderIncome);
     monthFilterDebt.addEventListener('change', renderDebts);
     monthFilterPo.addEventListener('change', renderOrders);
+    monthFilterBp.addEventListener('change', renderBankPayments);
 
     function renderExpenses() {
       const selectedMonth = monthFilterExp.value;
@@ -1278,6 +1414,71 @@
       document.getElementById('po-total-amount').textContent = `${total.toLocaleString()} RWF`;
     }
 
+    function renderBankPayments() {
+      const selectedMonth = monthFilterBp.value;
+      const listEl = document.getElementById('bp-list');
+      const mobileEl = document.getElementById('bp-mobile-cards');
+      listEl.innerHTML = ''; mobileEl.innerHTML = '';
+      let totalCredit = 0, totalPaid = 0, totalBal = 0;
+
+      const filtered = selectedMonth 
+        ? bankPayments.filter(item => item.date && item.date.startsWith(selectedMonth))
+        : bankPayments;
+
+      filtered.forEach(item => {
+        const credit = Number(item.credit_loans_received || 0);
+        const paid = Number(item.amount_paid || 0);
+        const bal = Number(item.balance || 0);
+
+        totalCredit += credit;
+        totalPaid += paid;
+        totalBal += bal;
+
+        const slipDisplay = item.ref_slip && item.ref_slip.startsWith('http')
+          ? `<a href="${item.ref_slip}" target="_blank" style="color:var(--button-bg); font-weight:bold;">🖼 View Slip</a>`
+          : (item.ref_slip || '-');
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.added_by || '-'}</td>
+          <td>${item.date}</td>
+          <td><strong>${item.bank_agent}</strong></td>
+          <td>${credit.toLocaleString()} RWF</td>
+          <td>${paid.toLocaleString()} RWF</td>
+          <td>${item.mode}</td>
+          <td>${bal.toLocaleString()} RWF</td>
+          <td>${slipDisplay}</td>
+          <td class="actions-column">
+            <button class="btn-action btn-edit" onclick="editBankPayment(${item.id})">Edit</button>
+            <button class="btn-action btn-delete" onclick="deleteBankPayment(${item.id})">Delete</button>
+          </td>
+        `;
+        listEl.appendChild(row);
+
+        const card = document.createElement('div');
+        card.className = 'mobile-card';
+        card.innerHTML = `
+          <div class="mobile-card-row"><span>Added By</span><strong>${item.added_by || '-'}</strong></div>
+          <div class="mobile-card-row"><span>Date</span><strong>${item.date}</strong></div>
+          <div class="mobile-card-row"><span>Bank/Agent</span><strong>${item.bank_agent}</strong></div>
+          <div class="mobile-card-row"><span>Credit/Loans</span><strong>${credit.toLocaleString()} RWF</strong></div>
+          <div class="mobile-card-row"><span>Amount Paid</span><strong>${paid.toLocaleString()} RWF</strong></div>
+          <div class="mobile-card-row"><span>Mode</span><strong>${item.mode}</strong></div>
+          <div class="mobile-card-row"><span>Balance</span><strong>${bal.toLocaleString()} RWF</strong></div>
+          <div class="mobile-card-row"><span>Ref/Slip</span><strong>${slipDisplay}</strong></div>
+          <div class="mobile-actions">
+            <button class="btn-action btn-edit" onclick="editBankPayment(${item.id})">Edit</button>
+            <button class="btn-action btn-delete" onclick="deleteBankPayment(${item.id})">Delete</button>
+          </div>
+        `;
+        mobileEl.appendChild(card);
+      });
+
+      document.getElementById('bp-total-credit').textContent = `${totalCredit.toLocaleString()} RWF`;
+      document.getElementById('bp-total-paid').textContent = `${totalPaid.toLocaleString()} RWF`;
+      document.getElementById('bp-total-balance').textContent = `${totalBal.toLocaleString()} RWF`;
+    }
+
     // 6. REPORTS EXPORT & PRINT
     document.getElementById('print-btn').addEventListener('click', () => {
       document.getElementById('print-page-title').textContent = `System Report (${activeTab.toUpperCase()})`;
@@ -1302,6 +1503,7 @@
       else if (activeTab === 'income') exportIncomeCSV();
       else if (activeTab === 'debts') exportDebtsCSV();
       else if (activeTab === 'orders') exportOrdersCSV();
+      else if (activeTab === 'bank-payments') exportBankPaymentsCSV();
       else alert("Select a specific tab to export CSV data.");
     });
 
@@ -1338,6 +1540,12 @@
       let csv = "data:text/csv;charset=utf-8,Date,Invoice Number,Supplier Name,Amount (RWF),Added By\n";
       orders.forEach(item => csv += `${item.date},"${item.invoice_number}","${item.supplier_name}",${item.amount},${item.user_name||''}\n`);
       downloadFile(csv, `Purchase_Orders_${todayStr}.csv`);
+    }
+
+    function exportBankPaymentsCSV() {
+      let csv = "data:text/csv;charset=utf-8,Added By,Date,Bank/Agent,Credit/Loans received (RWF),Amount paid (RWF),Mode,Balance (RWF),Ref/Slip\n";
+      bankPayments.forEach(item => csv += `"${item.added_by||''}",${item.date},"${item.bank_agent}",${item.credit_loans_received||0},${item.amount_paid||0},"${item.mode}",${item.balance||0},"${item.ref_slip||''}"\n`);
+      downloadFile(csv, `Bank_Payments_${todayStr}.csv`);
     }
 
     function downloadFile(content, filename) {
