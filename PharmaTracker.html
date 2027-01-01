@@ -648,7 +648,10 @@
         <div class="header-title-group" style="margin-bottom: 12px;">
           <h2 style="margin: 0;">Pharmacy Debts Ledger</h2>
           <div class="header-total-badge">
-            Total Amount to Be Paid: <span id="debt-title-total-to-pay">0 RWF</span>
+            Total Unpaid Debts: <span id="debt-title-total-to-pay">0 RWF</span>
+          </div>
+          <div class="header-total-badge">
+            Insurance Amount to Be Paid: <span id="debt-title-insurance-to-pay">0 RWF</span>
           </div>
         </div>
         <div class="table-wrap">
@@ -1005,22 +1008,44 @@
     document.getElementById('ins-billing-amount').addEventListener('input', updateInsuranceFormPreview);
     document.getElementById('ins-verified-amount').addEventListener('input', updateInsuranceFormPreview);
 
-    function updateHeaderTotalToPay() {
-      const totalToPay = insuranceRecords.reduce((sum, item) => {
+    function getFilteredInsuranceRecords() {
+      const selectedMonth = monthFilterIns.value;
+      const selectedPartner = partnerFilterIns.value;
+      const selectedStatus = statusFilterIns.value;
+
+      return insuranceRecords.filter(item => {
+        if (selectedMonth && item.month !== selectedMonth) return false;
+        if (selectedPartner && item.insurance !== selectedPartner) return false;
+        if (selectedStatus && item.status !== selectedStatus) return false;
+        return true;
+      });
+    }
+
+    function sumInsuranceToBePaid(records) {
+      return records.reduce((sum, item) => {
         if (item.amount_to_be_paid !== undefined && item.amount_to_be_paid !== null) {
           return sum + Number(item.amount_to_be_paid);
         }
         const calc = calculateInsuranceMetrics(item.billing_amount, item.verified_amount);
         return sum + calc.amountToBePaid;
       }, 0);
+    }
+
+    function updateHeaderTotalToPay() {
+      const allInsuranceToPay = sumInsuranceToBePaid(insuranceRecords);
+      const filteredInsuranceToPay = sumInsuranceToBePaid(getFilteredInsuranceRecords());
 
       const insTitleEl = document.getElementById('ins-title-total-to-pay');
       if (insTitleEl) {
-        insTitleEl.textContent = formatRWF(totalToPay);
+        insTitleEl.textContent = formatRWF(filteredInsuranceToPay);
+      }
+      const debtInsEl = document.getElementById('debt-title-insurance-to-pay');
+      if (debtInsEl) {
+        debtInsEl.textContent = formatRWF(filteredInsuranceToPay);
       }
       const dashInsEl = document.getElementById('dash-insurance-pay');
       if (dashInsEl) {
-        dashInsEl.textContent = formatRWF(totalToPay);
+        dashInsEl.textContent = formatRWF(allInsuranceToPay);
       }
     }
 
@@ -1944,6 +1969,7 @@
       document.getElementById('ins-total-tax').textContent = formatRWF(totalTax);
       document.getElementById('ins-total-to-pay').textContent = formatRWF(totalToPay);
       document.getElementById('ins-total-diff').textContent = formatRWF(totalDiff);
+      updateHeaderTotalToPay();
     }
 
     // 6. REPORTS EXPORT & PRINT
