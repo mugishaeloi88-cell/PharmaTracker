@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Integrated Pharmacy Management System</title>
+  <title>Family Management System</title>
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- html2pdf Library for Client-side PDF Generation -->
@@ -73,7 +73,7 @@
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1200px;
       margin: 0 auto;
       background: var(--bg-overlay);
       backdrop-filter: blur(8px);
@@ -89,6 +89,27 @@
       margin-bottom: 15px;
       flex-wrap: wrap;
       gap: 10px;
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .header-title-group h1 {
+      margin: 0;
+    }
+
+    .header-total-badge {
+      background: var(--card-bg);
+      border: 2px solid var(--button-bg);
+      color: var(--button-bg);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
     }
 
     .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -149,6 +170,31 @@
       color: var(--text-color);
     }
 
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 170px;
+      flex: 1 1 180px;
+    }
+
+    .field-group label {
+      font-size: 0.82em;
+      font-weight: bold;
+    }
+
+    .calc-preview-box {
+      flex: 1 1 100%;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92em;
+    }
+
     .full-width { width: 100%; }
 
     form button[type="submit"] {
@@ -168,6 +214,11 @@
     }
     .btn-edit { background-color: #0288d1; color: white; }
     .btn-delete { background-color: var(--danger-bg); color: white; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
 
     table {
       width: 100%;
@@ -233,6 +284,7 @@
       border-radius: 4px;
       font-size: 0.8em;
       font-weight: bold;
+      display: inline-block;
     }
     .status-ok { background: #e8f5e9; color: #2e7d32; }
     .status-emergency { background: #ffebee; color: #c62828; }
@@ -288,7 +340,7 @@
       .container { max-width: 100% !important; box-shadow: none !important; padding: 0 !important; background: transparent !important; }
       .header-row, .nav-tabs, form, .filter-section, footer, hr, .action-btn, .theme-toggle-btn, .no-print, .actions-column, .hide-print { display: none !important; }
       .print-only-header { display: block !important; margin-bottom: 20px; border-bottom: 2px solid #2e7d32; }
-      table { display: table !important; width: 100% !important; font-size: 10pt; }
+      table { display: table !important; width: 100% !important; font-size: 9pt; }
       th, td { border: 1px solid #000 !important; color: #000 !important; padding: 4px !important; }
       .mobile-cards { display: none !important; }
     }
@@ -297,7 +349,7 @@
       body { padding: 15px 15px 90px 15px; }
       .container { padding: 15px; }
       .header-row { align-items: flex-start; }
-      .header-row h1 {
+      .header-title-group h1 {
         width: 100%;
         font-size: 1.5rem;
         margin: 0;
@@ -324,8 +376,8 @@
   <!-- VIEW 1: LANDING PAGE -->
   <div id="view-landing" class="view-page active">
     <div class="landing-box">
-      <div class="brand-logo">Integrated Pharmacy Management System</div>
-      <p style="margin-bottom: 20px; color: #666;">Welcome to La Providence Integrated Pharmacy Management & Financial System.</p>
+      <div class="brand-logo">Family Management System</div>
+      <p style="margin-bottom: 20px; color: #666;">Welcome to La Providence Family Management & Financial System.</p>
       <button class="action-btn full-width" onclick="switchMainView('view-login')">Go to Login</button>
     </div>
   </div>
@@ -348,12 +400,14 @@
   <div id="view-app" class="view-page">
     <div class="container" id="printable-area">
       <div class="print-only-header">
-        <h1>La Providence Pharmacy</h1>
+        <h1>La Providence Family Management System</h1>
         <p><strong id="print-page-title">Report</strong> | Date: <span id="print-current-date"></span></p>
       </div>
 
       <div class="header-row">
-        <h1>Integrated Pharmacy Management System</h1>
+        <div class="header-title-group">
+          <h1>Family Management System</h1>
+        </div>
         <div class="header-btns">
           <button class="action-btn export-btn" id="export-btn">📥 CSV Export</button>
           <button class="action-btn pdf-btn" id="export-pdf-btn">📄 PDF Export</button>
@@ -364,12 +418,13 @@
       </div>
 
       <div class="nav-tabs">
-        <button class="nav-tab active" id="tab-btn-dashboard" onclick="switchTab('dashboard')"> Dashboard</button>
-        <button class="nav-tab" id="tab-btn-expenses" onclick="switchTab('expenses')"> Expenses</button>
-        <button class="nav-tab" id="tab-btn-income" onclick="switchTab('income')"> Daily Income & Banking</button>
-        <button class="nav-tab" id="tab-btn-debts" onclick="switchTab('debts')"> Pharmacy Debts</button>
-        <button class="nav-tab" id="tab-btn-orders" onclick="switchTab('orders')"> Purchase Orders</button>
-        <button class="nav-tab" id="tab-btn-bank-payments" onclick="switchTab('bank-payments')"> Bank Payments</button>
+        <button class="nav-tab active" id="tab-btn-dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="nav-tab" id="tab-btn-expenses" onclick="switchTab('expenses')">Expenses</button>
+        <button class="nav-tab" id="tab-btn-income" onclick="switchTab('income')">Daily Income & Banking</button>
+        <button class="nav-tab" id="tab-btn-debts" onclick="switchTab('debts')">Pharmacy Debts</button>
+        <button class="nav-tab" id="tab-btn-orders" onclick="switchTab('orders')">Purchase Orders</button>
+        <button class="nav-tab" id="tab-btn-bank-payments" onclick="switchTab('bank-payments')">Bank Payments</button>
+        <button class="nav-tab" id="tab-btn-insurance" onclick="switchTab('insurance')">Insurance Partners</button>
       </div>
 
       <!-- PAGE 0: DASHBOARD -->
@@ -407,10 +462,14 @@
             <h4>Total Monthly Unpaid Debts</h4>
             <div class="val" id="dash-month-debts">0 RWF</div>
           </div>
+          <div class="dash-card">
+            <h4>Insurance Amount to Be Paid</h4>
+            <div class="val" id="dash-insurance-pay">0 RWF</div>
+          </div>
         </div>
       </div>
 
-      <!-- PAGE 1: PHARMACY EXPENSES -->
+      <!-- PAGE 1: EXPENSES -->
       <div id="page-expenses" class="tab-page">
         <form id="expense-form">
           <select id="exp-user" required>
@@ -422,6 +481,8 @@
           <select id="exp-category" required>
             <option value="">Select Category *</option>
             <option value="Home Use">Home Use</option>
+            <option value="School Fees">School Fees</option>
+            <option value="Car">Car</option>
             <option value="KURANGURA IMITI">KURANGURA IMITI</option>
             <option value="Unplanned / Improvises">Unplanned / Improvises</option>
             <option value="Pharmacy Operations">Pharmacy Operations</option>
@@ -443,6 +504,8 @@
             <option value="">All Categories</option>
             <option value="Pharmacy Operations">Pharmacy Operations</option>
             <option value="Home Use">Home Use</option>
+            <option value="School Fees">School Fees</option>
+            <option value="Car">Car</option>
             <option value="KURANGURA IMITI">KURANGURA IMITI</option>
             <option value="Unplanned / Improvises">Unplanned / Improvises</option>
           </select>
@@ -457,19 +520,21 @@
         <hr>
 
         <h2>Expense History</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Added By</th>
-              <th>Category</th>
-              <th>Description</th>
-              <th>Amount</th>
-              <th class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="expense-list"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Added By</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th class="actions-column">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expense-list"></tbody>
+          </table>
+        </div>
         <div id="expense-mobile-cards" class="mobile-cards"></div>
       </div>
 
@@ -524,23 +589,25 @@
         <hr>
 
         <h2>Daily Income & Register Records</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Added By</th>
-              <th>Cash Income</th>
-              <th>MoMo Income</th>
-              <th>Total Gross</th>
-              <th>Same-Day Expenses</th>
-              <th>Bank / Banked Amt</th>
-              <th class="hide-print">Money Left in Case</th>
-              <th>Status</th>
-              <th class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="income-list"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Added By</th>
+                <th>Cash Income</th>
+                <th>MoMo Income</th>
+                <th>Total Gross</th>
+                <th>Same-Day Expenses</th>
+                <th>Bank / Banked Amt</th>
+                <th class="hide-print">Money Left in Case</th>
+                <th>Status</th>
+                <th class="actions-column">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="income-list"></tbody>
+          </table>
+        </div>
         <div id="income-mobile-cards" class="mobile-cards"></div>
       </div>
 
@@ -578,21 +645,28 @@
 
         <hr>
 
-        <h2>Pharmacy Debts Ledger</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Debtor Name</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Added By</th>
-              <th>Notes</th>
-              <th class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="debt-list"></tbody>
-        </table>
+        <div class="header-title-group" style="margin-bottom: 12px;">
+          <h2 style="margin: 0;">Pharmacy Debts Ledger</h2>
+          <div class="header-total-badge">
+            Total Amount to Be Paid: <span id="debt-title-total-to-pay">0 RWF</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Debtor Name</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Added By</th>
+                <th>Notes</th>
+                <th class="actions-column">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="debt-list"></tbody>
+          </table>
+        </div>
         <div id="debt-mobile-cards" class="mobile-cards"></div>
       </div>
 
@@ -627,19 +701,21 @@
         <hr>
 
         <h2>Purchasing Orders History</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Invoice #</th>
-              <th>Supplier Name</th>
-              <th>Amount</th>
-              <th>Added By</th>
-              <th class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="po-list"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Invoice #</th>
+                <th>Supplier Name</th>
+                <th>Amount</th>
+                <th>Added By</th>
+                <th class="actions-column">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="po-list"></tbody>
+          </table>
+        </div>
         <div id="po-mobile-cards" class="mobile-cards"></div>
       </div>
 
@@ -684,30 +760,166 @@
         <hr>
 
         <h2>Bank Payments Records</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Added By</th>
-              <th>Date</th>
-              <th>Bank/Agent</th>
-              <th>Credit/Loans received</th>
-              <th>Amount paid</th>
-              <th>Mode (uburyo bwakoreshejwe)</th>
-              <th>Balance</th>
-              <th>Bank slip / Transfer ref</th>
-              <th class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="bp-list"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Added By</th>
+                <th>Date</th>
+                <th>Bank/Agent</th>
+                <th>Credit/Loans received</th>
+                <th>Amount paid</th>
+                <th>Mode (uburyo bwakoreshejwe)</th>
+                <th>Balance</th>
+                <th>Bank slip / Transfer ref</th>
+                <th class="actions-column">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bp-list"></tbody>
+          </table>
+        </div>
         <div id="bp-mobile-cards" class="mobile-cards"></div>
+      </div>
+
+      <!-- PAGE 6: INSURANCE PARTNERS -->
+      <div id="page-insurance" class="tab-page">
+        <div class="header-title-group" style="margin-bottom: 12px;">
+          <h2 style="margin: 0;">Insurance Partners Reconciliation</h2>
+          <div class="header-total-badge">
+            Total Amount to Be Paid: <span id="ins-title-total-to-pay">0 RWF</span>
+          </div>
+        </div>
+        <form id="ins-form">
+          <div class="field-group">
+            <label for="ins-month">1. Month *</label>
+            <input type="month" id="ins-month" required>
+          </div>
+
+          <div class="field-group">
+            <label for="ins-partner">2. Insurance *</label>
+            <select id="ins-partner" required>
+              <option value="">Select Insurance *</option>
+              <option value="RSSB">RSSB</option>
+              <option value="MMI">MMI</option>
+              <option value="EDEN CARE">EDEN CARE</option>
+              <option value="PRIME">PRIME</option>
+              <option value="UZIMA CHIKEN">UZIMA CHIKEN</option>
+              <option value="RADIANT">RADIANT</option>
+              <option value="SANLAM">SANLAM</option>
+              <option value="REMERA HP">REMERA HP</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="ins-submission-date">3. Submission Date *</label>
+            <input type="date" id="ins-submission-date" required>
+          </div>
+
+          <div class="field-group">
+            <label for="ins-reconciliation-date">4. Reconciliation Date</label>
+            <input type="date" id="ins-reconciliation-date">
+          </div>
+
+          <div class="field-group">
+            <label for="ins-billing-amount">5. Billing Amount (a) (RWF) *</label>
+            <input type="number" id="ins-billing-amount" step="any" min="0" placeholder="Billing amount (a)" required>
+          </div>
+
+          <div class="field-group">
+            <label for="ins-verified-amount">6. Amount After Verification (b) (RWF) *</label>
+            <input type="number" id="ins-verified-amount" step="any" min="0" placeholder="Amount after verification (b)" required>
+          </div>
+
+          <div class="field-group">
+            <label for="ins-payment-date">9. Payment Date</label>
+            <input type="date" id="ins-payment-date">
+          </div>
+
+          <div class="field-group">
+            <label for="ins-status">10. Status *</label>
+            <select id="ins-status" required>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+
+          <div class="calc-preview-box">
+            <div><strong>7. Amount to Be Paid (b - 3% tax):</strong> <span id="ins-preview-to-pay">0 RWF</span> <small>(3% Tax: <span id="ins-preview-tax">0 RWF</span>)</small></div>
+            <div><strong>8. Differences (a - b):</strong> <span id="ins-preview-diff">0 RWF</span></div>
+          </div>
+
+          <button type="submit" id="ins-submit-btn">Save Insurance Record</button>
+          <button type="button" id="ins-cancel-btn" style="display:none; background:#757575;" onclick="resetInsuranceForm()">Cancel</button>
+        </form>
+
+        <hr>
+
+        <div class="filter-section">
+          <label><strong>Filter Month: </strong></label>
+          <input type="month" id="ins-month-filter">
+
+          <label><strong>Insurance Filter: </strong></label>
+          <select id="ins-partner-filter">
+            <option value="">All Insurances</option>
+            <option value="RSSB">RSSB</option>
+            <option value="MMI">MMI</option>
+            <option value="EDEN CARE">EDEN CARE</option>
+            <option value="PRIME">PRIME</option>
+            <option value="UZIMA CHIKEN">UZIMA CHIKEN</option>
+            <option value="RADIANT">RADIANT</option>
+            <option value="SANLAM">SANLAM</option>
+            <option value="REMERA HP">REMERA HP</option>
+          </select>
+
+          <label><strong>Status Filter: </strong></label>
+          <select id="ins-status-filter">
+            <option value="">All Statuses</option>
+            <option value="Paid">Paid</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+
+          <button type="button" class="action-btn" onclick="clearMonthFilter('ins')">Reset Filters</button>
+        </div>
+
+        <div class="summary-cards">
+          <div class="summary-card">Total Billing (a): <span id="ins-total-billing">0 RWF</span></div>
+          <div class="summary-card">Total Verified (b): <span id="ins-total-verified">0 RWF</span></div>
+          <div class="summary-card">Total 3% Tax: <span id="ins-total-tax">0 RWF</span></div>
+          <div class="summary-card">Total Amount to Be Paid: <span id="ins-total-to-pay">0 RWF</span></div>
+          <div class="summary-card">Total Differences (a - b): <span id="ins-total-diff">0 RWF</span></div>
+        </div>
+
+        <hr>
+
+        <h2>Insurance Partners Ledger</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>1. Month</th>
+                <th>2. Insurance</th>
+                <th>3. Submission Date</th>
+                <th>4. Reconciliation Date</th>
+                <th>5. Billing Amount (a)</th>
+                <th>6. Amount After Verification (b)</th>
+                <th>7. Amount to Be Paid (-3% Tax)</th>
+                <th>8. Differences (a - b)</th>
+                <th>9. Payment Date</th>
+                <th>10. Status</th>
+                <th class="actions-column">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="insurance-list"></tbody>
+          </table>
+        </div>
+        <div id="insurance-mobile-cards" class="mobile-cards"></div>
       </div>
 
     </div>
   </div>
 
   <footer>
-    Created proudly for La Providence Pharmacy | 2026
+    Created proudly for La Providence Family Management System | 2027
   </footer>
 
   <script>
@@ -721,6 +933,7 @@
     let debts = [];
     let orders = [];
     let bankPayments = [];
+    let insuranceRecords = [];
 
     let activeTab = 'dashboard';
     let editExpId = null;
@@ -728,6 +941,7 @@
     let editDebtId = null;
     let editPoId = null;
     let editBpId = null;
+    let editInsId = null;
 
     const monthFilterExp = document.getElementById('exp-month-filter');
     const categoryFilterExp = document.getElementById('exp-category-filter');
@@ -735,6 +949,9 @@
     const monthFilterDebt = document.getElementById('debt-month-filter');
     const monthFilterPo = document.getElementById('po-month-filter');
     const monthFilterBp = document.getElementById('bp-month-filter');
+    const monthFilterIns = document.getElementById('ins-month-filter');
+    const partnerFilterIns = document.getElementById('ins-partner-filter');
+    const statusFilterIns = document.getElementById('ins-status-filter');
     const themeToggleBtn = document.getElementById('theme-toggle');
 
     // Auto Dates
@@ -746,12 +963,66 @@
     document.getElementById('debt-date').value = todayStr;
     document.getElementById('po-date').value = todayStr;
     document.getElementById('bp-date').value = todayStr;
+    document.getElementById('ins-month').value = monthStr;
+    document.getElementById('ins-submission-date').value = todayStr;
 
     monthFilterExp.value = monthStr;
     monthFilterInc.value = monthStr;
     monthFilterDebt.value = monthStr;
     monthFilterPo.value = monthStr;
     monthFilterBp.value = monthStr;
+    monthFilterIns.value = '';
+
+    function formatRWF(num) {
+      const val = Number(num || 0);
+      return `${val.toLocaleString(undefined, { maximumFractionDigits: 2 })} RWF`;
+    }
+
+    function calculateInsuranceMetrics(billingAmountA, verifiedAmountB) {
+      const a = Number(billingAmountA || 0);
+      const b = Number(verifiedAmountB || 0);
+      const tax3Percent = b * 0.03;
+      const amountToBePaid = b - tax3Percent;
+      const differenceAB = a - b;
+      return {
+        billingAmountA: a,
+        verifiedAmountB: b,
+        tax3Percent,
+        amountToBePaid,
+        differenceAB
+      };
+    }
+
+    function updateInsuranceFormPreview() {
+      const a = document.getElementById('ins-billing-amount').value;
+      const b = document.getElementById('ins-verified-amount').value;
+      const calc = calculateInsuranceMetrics(a, b);
+      document.getElementById('ins-preview-to-pay').textContent = formatRWF(calc.amountToBePaid);
+      document.getElementById('ins-preview-tax').textContent = formatRWF(calc.tax3Percent);
+      document.getElementById('ins-preview-diff').textContent = formatRWF(calc.differenceAB);
+    }
+
+    document.getElementById('ins-billing-amount').addEventListener('input', updateInsuranceFormPreview);
+    document.getElementById('ins-verified-amount').addEventListener('input', updateInsuranceFormPreview);
+
+    function updateHeaderTotalToPay() {
+      const totalToPay = insuranceRecords.reduce((sum, item) => {
+        if (item.amount_to_be_paid !== undefined && item.amount_to_be_paid !== null) {
+          return sum + Number(item.amount_to_be_paid);
+        }
+        const calc = calculateInsuranceMetrics(item.billing_amount, item.verified_amount);
+        return sum + calc.amountToBePaid;
+      }, 0);
+
+      const insTitleEl = document.getElementById('ins-title-total-to-pay');
+      if (insTitleEl) {
+        insTitleEl.textContent = formatRWF(totalToPay);
+      }
+      const dashInsEl = document.getElementById('dash-insurance-pay');
+      if (dashInsEl) {
+        dashInsEl.textContent = formatRWF(totalToPay);
+      }
+    }
 
     function clearMonthFilter(type) {
       if (type === 'exp') { 
@@ -763,6 +1034,12 @@
       else if (type === 'debt') { monthFilterDebt.value = ''; renderDebts(); }
       else if (type === 'po') { monthFilterPo.value = ''; renderOrders(); }
       else if (type === 'bp') { monthFilterBp.value = ''; renderBankPayments(); }
+      else if (type === 'ins') {
+        monthFilterIns.value = '';
+        partnerFilterIns.value = '';
+        statusFilterIns.value = '';
+        renderInsurance();
+      }
     }
 
     // Navigation Logic
@@ -820,7 +1097,14 @@
 
     // 2. SUPABASE DATA LOADERS
     async function loadData() {
-      await Promise.all([loadExpenses(), loadIncome(), loadDebts(), loadOrders(), loadBankPayments()]);
+      await Promise.all([
+        loadExpenses(),
+        loadIncome(),
+        loadDebts(),
+        loadOrders(),
+        loadBankPayments(),
+        loadInsurance()
+      ]);
       updateDashboard();
     }
 
@@ -849,25 +1133,34 @@
       if (!error) { bankPayments = data || []; renderBankPayments(); }
     }
 
+    async function loadInsurance() {
+      const { data, error } = await db.from('insurance_partners').select('*').order('month', { ascending: false });
+      if (!error) {
+        insuranceRecords = data || [];
+        renderInsurance();
+        updateHeaderTotalToPay();
+      } else {
+        console.warn('Could not load insurance_partners from Supabase:', error.message);
+        renderInsurance();
+        updateHeaderTotalToPay();
+      }
+    }
+
     // 3. DASHBOARD CALCULATIONS
     function updateDashboard() {
       const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       const curMonth = new Date().toISOString().slice(0, 7);
 
-      // Revenue
       const todayRev = incomeRecords.filter(r => r.date === todayStr).reduce((s, r) => s + Number(r.gross_income || (Number(r.cash_amount||0)+Number(r.momo_amount||0))), 0);
       const yestRev = incomeRecords.filter(r => r.date === yesterdayStr).reduce((s, r) => s + Number(r.gross_income || (Number(r.cash_amount||0)+Number(r.momo_amount||0))), 0);
       const monthRev = incomeRecords.filter(r => r.date && r.date.startsWith(curMonth)).reduce((s, r) => s + Number(r.gross_income || (Number(r.cash_amount||0)+Number(r.momo_amount||0))), 0);
 
-      // Expenses
       const todayExp = expenses.filter(r => r.date === todayStr).reduce((s, r) => s + Number(r.amount || 0), 0);
       const yestExp = expenses.filter(r => r.date === yesterdayStr).reduce((s, r) => s + Number(r.amount || 0), 0);
       const monthExp = expenses.filter(r => r.date && r.date.startsWith(curMonth)).reduce((s, r) => s + Number(r.amount || 0), 0);
 
-      // Bank Balance
       const totalBanked = incomeRecords.reduce((s, r) => s + Number(r.bank_amount || 0), 0);
 
-      // Debts (Only calculating active Unpaid Debts)
       const todayDebts = debts.filter(r => r.date === todayStr && r.status === 'Unpaid').reduce((s, r) => s + Number(r.amount || 0), 0);
       const yestDebts = debts.filter(r => r.date === yesterdayStr && r.status === 'Unpaid').reduce((s, r) => s + Number(r.amount || 0), 0);
       const monthDebts = debts.filter(r => r.date && r.date.startsWith(curMonth) && r.status === 'Unpaid').reduce((s, r) => s + Number(r.amount || 0), 0);
@@ -885,6 +1178,8 @@
       document.getElementById('dash-today-debts').textContent = `${todayDebts.toLocaleString()} RWF`;
       document.getElementById('dash-yest-debts').textContent = `${yestDebts.toLocaleString()} RWF`;
       document.getElementById('dash-month-debts').textContent = `${monthDebts.toLocaleString()} RWF`;
+
+      updateHeaderTotalToPay();
     }
 
     // 4. FORMS & ACTIONS
@@ -1109,7 +1404,7 @@
       }
     }
 
-    // Bank Payments Form with Image/File Upload Support
+    // Bank Payments Form
     document.getElementById('bp-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       
@@ -1188,6 +1483,76 @@
       }
     }
 
+    // Insurance Partners Form
+    document.getElementById('ins-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const billingA = parseFloat(document.getElementById('ins-billing-amount').value || 0);
+      const verifiedB = parseFloat(document.getElementById('ins-verified-amount').value || 0);
+      const calc = calculateInsuranceMetrics(billingA, verifiedB);
+
+      const payload = {
+        month: document.getElementById('ins-month').value,
+        insurance: document.getElementById('ins-partner').value,
+        submission_date: document.getElementById('ins-submission-date').value,
+        reconciliation_date: document.getElementById('ins-reconciliation-date').value || null,
+        billing_amount: calc.billingAmountA,
+        verified_amount: calc.verifiedAmountB,
+        tax_3_percent: calc.tax3Percent,
+        amount_to_be_paid: calc.amountToBePaid,
+        difference_ab: calc.differenceAB,
+        payment_date: document.getElementById('ins-payment-date').value || null,
+        status: document.getElementById('ins-status').value
+      };
+
+      if (editInsId !== null) {
+        const { error } = await db.from('insurance_partners').update(payload).eq('id', editInsId);
+        if (error) return showSaveError('Insurance record update failed', error);
+      } else {
+        const { error } = await db.from('insurance_partners').insert([payload]);
+        if (error) return showSaveError('Insurance record insert failed', error);
+      }
+
+      resetInsuranceForm();
+      await loadInsurance();
+    });
+
+    function resetInsuranceForm() {
+      document.getElementById('ins-form').reset();
+      document.getElementById('ins-month').value = monthStr;
+      document.getElementById('ins-submission-date').value = todayStr;
+      document.getElementById('ins-status').value = 'Unpaid';
+      document.getElementById('ins-submit-btn').textContent = 'Save Insurance Record';
+      document.getElementById('ins-cancel-btn').style.display = 'none';
+      editInsId = null;
+      updateInsuranceFormPreview();
+    }
+
+    function editInsurance(id) {
+      const item = insuranceRecords.find(x => x.id === id);
+      if (item) {
+        document.getElementById('ins-month').value = item.month || monthStr;
+        document.getElementById('ins-partner').value = item.insurance || '';
+        document.getElementById('ins-submission-date').value = item.submission_date || '';
+        document.getElementById('ins-reconciliation-date').value = item.reconciliation_date || '';
+        document.getElementById('ins-billing-amount').value = item.billing_amount ?? 0;
+        document.getElementById('ins-verified-amount').value = item.verified_amount ?? 0;
+        document.getElementById('ins-payment-date').value = item.payment_date || '';
+        document.getElementById('ins-status').value = item.status || 'Unpaid';
+        editInsId = id;
+        document.getElementById('ins-submit-btn').textContent = 'Update Insurance Record';
+        document.getElementById('ins-cancel-btn').style.display = 'inline-block';
+        updateInsuranceFormPreview();
+      }
+    }
+
+    async function deleteInsurance(id) {
+      if (confirm("Delete insurance partner record?")) {
+        const { error } = await db.from('insurance_partners').delete().eq('id', id);
+        if (error) return showSaveError('Insurance delete failed', error);
+        await loadInsurance();
+      }
+    }
+
     // 5. RENDERING DATA IN TABLES
     monthFilterExp.addEventListener('change', renderExpenses);
     categoryFilterExp.addEventListener('change', renderExpenses);
@@ -1195,6 +1560,9 @@
     monthFilterDebt.addEventListener('change', renderDebts);
     monthFilterPo.addEventListener('change', renderOrders);
     monthFilterBp.addEventListener('change', renderBankPayments);
+    monthFilterIns.addEventListener('change', renderInsurance);
+    partnerFilterIns.addEventListener('change', renderInsurance);
+    statusFilterIns.addEventListener('change', renderInsurance);
 
     function renderExpenses() {
       const selectedMonth = monthFilterExp.value;
@@ -1367,6 +1735,10 @@
         mobileEl.appendChild(card);
       });
       document.getElementById('debt-total-amount').textContent = `${totalUnpaid.toLocaleString()} RWF`;
+      const debtTitleEl = document.getElementById('debt-title-total-to-pay');
+      if (debtTitleEl) {
+        debtTitleEl.textContent = `${totalUnpaid.toLocaleString()} RWF`;
+      }
     }
 
     function renderOrders() {
@@ -1479,6 +1851,101 @@
       document.getElementById('bp-total-balance').textContent = `${totalBal.toLocaleString()} RWF`;
     }
 
+    function renderInsurance() {
+      const selectedMonth = monthFilterIns.value;
+      const selectedPartner = partnerFilterIns.value;
+      const selectedStatus = statusFilterIns.value;
+
+      const listEl = document.getElementById('insurance-list');
+      const mobileEl = document.getElementById('insurance-mobile-cards');
+      listEl.innerHTML = '';
+      mobileEl.innerHTML = '';
+
+      let totalBilling = 0;
+      let totalVerified = 0;
+      let totalTax = 0;
+      let totalToPay = 0;
+      let totalDiff = 0;
+
+      let filtered = insuranceRecords;
+      if (selectedMonth) {
+        filtered = filtered.filter(item => item.month === selectedMonth);
+      }
+      if (selectedPartner) {
+        filtered = filtered.filter(item => item.insurance === selectedPartner);
+      }
+      if (selectedStatus) {
+        filtered = filtered.filter(item => item.status === selectedStatus);
+      }
+
+      filtered.forEach(item => {
+        const calc = calculateInsuranceMetrics(item.billing_amount, item.verified_amount);
+        const taxVal = item.tax_3_percent !== undefined && item.tax_3_percent !== null
+          ? Number(item.tax_3_percent)
+          : calc.tax3Percent;
+        const payVal = item.amount_to_be_paid !== undefined && item.amount_to_be_paid !== null
+          ? Number(item.amount_to_be_paid)
+          : calc.amountToBePaid;
+        const diffVal = item.difference_ab !== undefined && item.difference_ab !== null
+          ? Number(item.difference_ab)
+          : calc.differenceAB;
+
+        totalBilling += calc.billingAmountA;
+        totalVerified += calc.verifiedAmountB;
+        totalTax += taxVal;
+        totalToPay += payVal;
+        totalDiff += diffVal;
+
+        const isPaid = item.status === 'Paid';
+        const statusBadge = `<span class="status-badge ${isPaid ? 'status-ok' : 'status-emergency'}">${item.status || 'Unpaid'}</span>`;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.month || '-'}</td>
+          <td><strong>${item.insurance || '-'}</strong></td>
+          <td>${item.submission_date || '-'}</td>
+          <td>${item.reconciliation_date || '-'}</td>
+          <td>${formatRWF(calc.billingAmountA)}</td>
+          <td>${formatRWF(calc.verifiedAmountB)}</td>
+          <td><strong>${formatRWF(payVal)}</strong> <small>(3% tax: ${formatRWF(taxVal)})</small></td>
+          <td>${formatRWF(diffVal)}</td>
+          <td>${item.payment_date || '-'}</td>
+          <td>${statusBadge}</td>
+          <td class="actions-column">
+            <button class="btn-action btn-edit" onclick="editInsurance(${item.id})">Edit</button>
+            <button class="btn-action btn-delete" onclick="deleteInsurance(${item.id})">Delete</button>
+          </td>
+        `;
+        listEl.appendChild(row);
+
+        const card = document.createElement('div');
+        card.className = 'mobile-card';
+        card.innerHTML = `
+          <div class="mobile-card-row"><span>Month</span><strong>${item.month || '-'}</strong></div>
+          <div class="mobile-card-row"><span>Insurance</span><strong>${item.insurance || '-'}</strong></div>
+          <div class="mobile-card-row"><span>Submission Date</span><strong>${item.submission_date || '-'}</strong></div>
+          <div class="mobile-card-row"><span>Reconciliation Date</span><strong>${item.reconciliation_date || '-'}</strong></div>
+          <div class="mobile-card-row"><span>Billing Amount (a)</span><strong>${formatRWF(calc.billingAmountA)}</strong></div>
+          <div class="mobile-card-row"><span>After Verification (b)</span><strong>${formatRWF(calc.verifiedAmountB)}</strong></div>
+          <div class="mobile-card-row"><span>Amount to Be Paid (-3%)</span><strong>${formatRWF(payVal)}</strong></div>
+          <div class="mobile-card-row"><span>Differences (a - b)</span><strong>${formatRWF(diffVal)}</strong></div>
+          <div class="mobile-card-row"><span>Payment Date</span><strong>${item.payment_date || '-'}</strong></div>
+          <div class="mobile-card-row"><span>Status</span>${statusBadge}</div>
+          <div class="mobile-actions">
+            <button class="btn-action btn-edit" onclick="editInsurance(${item.id})">Edit</button>
+            <button class="btn-action btn-delete" onclick="deleteInsurance(${item.id})">Delete</button>
+          </div>
+        `;
+        mobileEl.appendChild(card);
+      });
+
+      document.getElementById('ins-total-billing').textContent = formatRWF(totalBilling);
+      document.getElementById('ins-total-verified').textContent = formatRWF(totalVerified);
+      document.getElementById('ins-total-tax').textContent = formatRWF(totalTax);
+      document.getElementById('ins-total-to-pay').textContent = formatRWF(totalToPay);
+      document.getElementById('ins-total-diff').textContent = formatRWF(totalDiff);
+    }
+
     // 6. REPORTS EXPORT & PRINT
     document.getElementById('print-btn').addEventListener('click', () => {
       document.getElementById('print-page-title').textContent = `System Report (${activeTab.toUpperCase()})`;
@@ -1490,7 +1957,7 @@
       const element = document.getElementById('printable-area');
       const opt = {
         margin:       0.3,
-        filename:     `Pharma_Report_${activeTab}_${todayStr}.pdf`,
+        filename:     `Family_System_Report_${activeTab}_${todayStr}.pdf`,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2 },
         jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
@@ -1504,6 +1971,7 @@
       else if (activeTab === 'debts') exportDebtsCSV();
       else if (activeTab === 'orders') exportOrdersCSV();
       else if (activeTab === 'bank-payments') exportBankPaymentsCSV();
+      else if (activeTab === 'insurance') exportInsuranceCSV();
       else alert("Select a specific tab to export CSV data.");
     });
 
@@ -1548,6 +2016,15 @@
       downloadFile(csv, `Bank_Payments_${todayStr}.csv`);
     }
 
+    function exportInsuranceCSV() {
+      let csv = "data:text/csv;charset=utf-8,Month,Insurance,Submission Date,Reconciliation Date,Billing Amount (a),Amount After Verification (b),3% Tax,Amount to Be Paid,Differences (a-b),Payment Date,Status\n";
+      insuranceRecords.forEach(item => {
+        const calc = calculateInsuranceMetrics(item.billing_amount, item.verified_amount);
+        csv += `"${item.month||''}","${item.insurance||''}","${item.submission_date||''}","${item.reconciliation_date||''}",${calc.billingAmountA},${calc.verifiedAmountB},${calc.tax3Percent},${calc.amountToBePaid},${calc.differenceAB},"${item.payment_date||''}","${item.status||''}"\n`;
+      });
+      downloadFile(csv, `Insurance_Partners_${todayStr}.csv`);
+    }
+
     function downloadFile(content, filename) {
       const encodedUri = encodeURI(content);
       const link = document.createElement("a");
@@ -1557,6 +2034,8 @@
       link.click();
       document.body.removeChild(link);
     }
+
+    updateInsuranceFormPreview();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
